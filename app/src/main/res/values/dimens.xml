@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="tc_spacing_xs">4dp</dimen>
+    <dimen name="tc_spacing_sm">8dp</dimen>
+    <dimen name="tc_spacing_md">16dp</dimen>
+    <dimen name="tc_spacing_lg">24dp</dimen>
+    <dimen name="tc_spacing_xl">32dp</dimen>
+
+    <dimen name="tc_radius_sm">8dp</dimen>
+    <dimen name="tc_radius_md">14dp</dimen>
+    <dimen name="tc_radius_lg">20dp</dimen>
+    <dimen name="tc_radius_pill">999dp</dimen>
+
+    <dimen name="tc_card_elevation">2dp</dimen>
+    <dimen name="tc_border_width">1dp</dimen>
+    <dimen name="tc_touch_target">48dp</dimen>
+</resources>

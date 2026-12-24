@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/tc_antique_ivory"
+    android:orientation="vertical"
+    android:padding="@dimen/tc_spacing_md">
+
+    <TextView
+        style="@style/TextAppearance.TimeCapsule.Display"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/archive_heading" />
+
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabLayoutArchive"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/tc_spacing_sm"
+        android:background="@color/tc_antique_ivory"
+        app:tabIndicatorColor="@color/tc_muted_antique_gold"
+        app:tabSelectedTextColor="@color/tc_deep_forest_green"
+        app:tabTextColor="@color/tc_warm_walnut">
+
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/tab_created" />
+
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/tab_saved" />
+
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/tab_unlocked" />
+    </com.google.android.material.tabs.TabLayout>
+
+    <ProgressBar
+        android:id="@+id/progressArchive"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="@dimen/tc_spacing_md"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/tvArchiveEmpty"
+        style="@style/TextAppearance.TimeCapsule.Story"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/tc_spacing_lg"
+        android:gravity="center"
+        android:text="No capsules in this collection yet."
+        android:textColor="@color/tc_warm_walnut"
+        android:visibility="gone" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvArchiveMemories"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/tc_spacing_sm"
+        android:layout_weight="1" />
+
+    <!-- Offline Drafts -->
+    <LinearLayout
+        android:id="@+id/layoutDraftsSection"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            style="@style/TextAppearance.TimeCapsule.Headline"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tc_spacing_sm"
+            android:text="@string/archive_drafts_heading"
+            android:textSize="18sp" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvDrafts"
+            android:layout_width="match_parent"
+            android:layout_height="150dp"
+            android:layout_marginTop="@dimen/tc_spacing_xs" />
+    </LinearLayout>
+
+</LinearLayout>

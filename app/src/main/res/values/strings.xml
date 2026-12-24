@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TimeCapsule</string>
+    <string name="app_tagline">Some places hold stories. Some stories deserve to be found.</string>
+    <string name="app_concept">Every place has a story. TimeCapsule lets people leave those stories behind for others to discover.</string>
+
+    <!-- Navigation -->
+    <string name="nav_discover">Discover</string>
+    <string name="nav_map">Map</string>
+    <string name="nav_create">Create</string>
+    <string name="nav_archive">Archive</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_1_title">Leave Stories in Places</string>
+    <string name="onboarding_1_desc">Preserve personal letters, photographs, and reflections anchored to real-world landmarks.</string>
+    <string name="onboarding_2_title">Discover What Surrounds You</string>
+    <string name="onboarding_2_desc">Explore nearby public capsules and heritage trails as you walk through familiar streets.</string>
+    <string name="onboarding_3_title">Unlock by Presence or Seal</string>
+    <string name="onboarding_3_desc">Open a capsule only when you arrive at its location via GPS or scan its physical QR seal.</string>
+    <string name="btn_skip">Skip</string>
+    <string name="btn_next">Next</string>
+    <string name="btn_get_started">Begin Exploring</string>
+
+    <!-- Authentication -->
+    <string name="auth_welcome_title">Enter the Archive</string>
+    <string name="auth_welcome_subtitle">Sign in to discover, create, and unlock location memories.</string>
+    <string name="auth_register_title">Create Your Journal</string>
+    <string name="auth_register_subtitle">Join TimeCapsule to preserve stories tied to meaningful places.</string>
+    <string name="hint_display_name">Display Name</string>
+    <string name="hint_email">Email Address</string>
+    <string name="hint_password">Password</string>
+    <string name="btn_sign_in">Sign In</string>
+    <string name="btn_create_account">Create Account</string>
+    <string name="btn_forgot_password">Forgot password?</string>
+    <string name="btn_switch_to_register">New to TimeCapsule? Create an account</string>
+    <string name="btn_switch_to_login">Already have an account? Sign in</string>
+    <string name="msg_reset_sent">Password reset email sent. Please check your inbox.</string>
+
+    <!-- Discover -->
+    <string name="discover_heading">Stories Around You</string>
+    <string name="discover_search_hint">Search memories or places…</string>
+    <string name="discover_trails_heading">Curated Memory Trails</string>
+    <string name="discover_nearby_heading">Nearby Capsules</string>
+    <string name="discover_empty">No public memories found nearby yet. Be the first to leave a story here.</string>
+    <string name="location_permission_needed">Location access is needed to measure distance and discover nearby capsules.</string>
+    <string name="btn_grant_location">Enable Location</string>
+
+    <!-- Create Memory -->
+    <string name="create_heading">Seal a New Capsule</string>
+    <string name="hint_memory_title">Memory Title</string>
+    <string name="hint_memory_message">Write your story, reflection, or letter…</string>
+    <string name="hint_place_name">Place Name (e.g. Gorai Beach)</string>
+    <string name="label_category">Category</string>
+    <string name="label_photograph">Photograph (Optional)</string>
+    <string name="label_location">Location Coordinates</string>
+    <string name="label_visibility">Visibility</string>
+    <string name="label_unlock_method">Unlock Method</string>
+    <string name="label_unlock_radius">GPS Unlock Radius (meters)</string>
+    <string name="btn_use_current_location">Use Current GPS</string>
+    <string name="btn_take_photo">Camera</string>
+    <string name="btn_pick_gallery">Gallery</string>
+    <string name="btn_save_draft">Save Draft</string>
+    <string name="btn_seal_memory">Seal &amp; Publish Capsule</string>
+
+    <!-- Memory Details -->
+    <string name="locked_banner_title">This Capsule Is Sealed</string>
+    <string name="locked_banner_subtitle">Reach the location or scan its QR seal to reveal the story and photograph inside.</string>
+    <string name="btn_unlock_gps">Unlock via GPS Proximity</string>
+    <string name="btn_unlock_qr">Scan QR Seal</string>
+    <string name="btn_show_qr">View Capsule QR Seal</string>
+    <string name="btn_save_capsule">Save</string>
+    <string name="btn_saved_capsule">Saved</string>
+    <string name="btn_report_capsule">Report</string>
+
+    <!-- Scanner -->
+    <string name="scanner_title">Scan Capsule Seal</string>
+    <string name="scanner_instruction">Align the TimeCapsule QR code inside the frame</string>
+    <string name="scanner_camera_permission">Camera permission is required to scan QR seals.</string>
+
+    <!-- Archive -->
+    <string name="archive_heading">My Archive</string>
+    <string name="tab_created">Created</string>
+    <string name="tab_saved">Saved</string>
+    <string name="tab_unlocked">Unlocked</string>
+    <string name="archive_drafts_heading">Offline Drafts</string>
+
+    <!-- Profile -->
+    <string name="profile_heading">Archivist Profile</string>
+    <string name="label_anonymous_display">Anonymous Public Display</string>
+    <string name="desc_anonymous_display">Hide your name on public capsules you create</string>
+    <string name="btn_logout">Sign Out</string>
+    <string name="demo_disclaimer">Note: Seeded Mumbai capsules are fictional demonstration stories.</string>
+</resources>
