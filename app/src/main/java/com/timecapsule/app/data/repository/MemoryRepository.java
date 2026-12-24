@@ -1,101 +1,85 @@
 package com.timecapsule.app.data.repository;
 
+import android.content.Context;
 import android.net.Uri;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
-import com.firebase.geofire.GeoFireUtils;
-import com.firebase.geofire.GeoLocation;
-import com.firebase.geofire.GeoQueryBounds;
-import com.google.android.gms.tasks.Task;
-import com.google.android.gms.tasks.Tasks;
-import com.google.firebase.Timestamp;
-import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.Query;
-import com.google.firebase.firestore.QuerySnapshot;
-import com.google.firebase.firestore.WriteBatch;
-import com.google.firebase.functions.FirebaseFunctions;
-import com.google.firebase.storage.FirebaseStorage;
-import com.google.firebase.storage.StorageReference;
-import com.timecapsule.app.data.remote.FirebaseDataSource;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.google.gson.reflect.TypeToken;
+import com.timecapsule.app.data.remote.SupabaseClient;
 import com.timecapsule.app.domain.model.Memory;
 import com.timecapsule.app.domain.model.MemoryContent;
 import com.timecapsule.app.domain.model.MemoryTrail;
 import com.timecapsule.app.domain.model.Result;
-import com.timecapsule.app.utils.GeoUtils;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.reflect.Type;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import okhttp3.MediaType;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
 
 public class MemoryRepository {
-    public static final String COL_MEMORIES = "memories";
-    public static final String COL_MEMORY_CONTENT = "memoryContent";
-    public static final String COL_MEMORY_UNLOCKS = "memoryUnlocks";
-    public static final String COL_SAVED_MEMORIES = "savedMemories";
-    public static final String COL_MEMORY_TRAILS = "memoryTrails";
-    public static final String COL_REPORTS = "reports";
+    public static final String COL_MEMORY_UNLOCKS = "memory_unlocks";
+    public static final String COL_SAVED_MEMORIES = "saved_memories";
 
-    private final FirebaseFirestore db;
-    private final FirebaseStorage storage;
-    private final FirebaseFunctions functions;
+    private static final MediaType JSON = MediaType.get("application/json; charset=utf-8");
+    private static final MediaType JPEG = MediaType.get("image/jpeg");
+
+    private final Context appContext;
+    private final SupabaseClient client;
     private final AuthRepository authRepository;
+    private final ExecutorService executor = Executors.newCachedThreadPool();
 
-    public MemoryRepository(FirebaseDataSource dataSource, AuthRepository authRepository) {
-        this.db = dataSource.getFirestore();
-        this.storage = dataSource.getStorage();
-        this.functions = dataSource.getFunctions();
+    public MemoryRepository(Context context, SupabaseClient client, AuthRepository authRepository) {
+        this.appContext = context.getApplicationContext();
+        this.client = client;
         this.authRepository = authRepository;
     }
 
     public LiveData<Result<List<Memory>>> fetchNearbyPublicMemories(double userLat, double userLon, double radiusMeters) {
         MutableLiveData<Result<List<Memory>>> liveData = new MutableLiveData<>(Result.loading());
-        String uid = authRepository.getCurrentUserId();
-        if (uid == null) {
+        if (!authRepository.isLoggedIn()) {
             liveData.setValue(Result.error("Please sign in to discover nearby memories."));
             return liveData;
         }
+        executor.execute(() -> {
+            try {
+                JsonObject params = new JsonObject();
+                params.addProperty("user_lat", userLat);
+                params.addProperty("user_lon", userLon);
+                params.addProperty("radius_meters", radiusMeters);
 
-        GeoLocation center = new GeoLocation(userLat, userLon);
-        List<GeoQueryBounds> bounds = GeoFireUtils.getGeoHashQueryBounds(center, radiusMeters);
-        List<Task<QuerySnapshot>> tasks = new ArrayList<>();
+                Request req = new Request.Builder()
+                        .url(client.getBaseUrl() + "/rest/v1/rpc/nearby_memories")
+                        .post(RequestBody.create(params.toString(), JSON))
+                        .build();
 
-        for (GeoQueryBounds b : bounds) {
-            Query q = db.collection(COL_MEMORIES)
-                    .whereEqualTo("visibility", Memory.VISIBILITY_PUBLIC)
-                    .whereEqualTo("isActive", true)
-                    .orderBy("geohash")
-                    .startAt(b.startHash)
-                    .endAt(b.endHash);
-            tasks.add(q.get());
-        }
-
-        Tasks.whenAllComplete(tasks).addOnCompleteListener(allTask -> {
-            Map<String, Memory> deduped = new HashMap<>();
-            for (Task<QuerySnapshot> t : tasks) {
-                if (t.isSuccessful() && t.getResult() != null) {
-                    for (DocumentSnapshot doc : t.getResult().getDocuments()) {
-                        Memory m = doc.toObject(Memory.class);
-                        if (m != null) {
-                            double dist = GeoUtils.haversineDistanceMeters(userLat, userLon, m.getLatitude(), m.getLongitude());
-                            if (dist <= radiusMeters) {
-                                m.setDistanceMeters(dist);
-                                deduped.put(m.getMemoryId(), m);
-                            }
-                        }
+                try (Response res = client.getHttpClient().newCall(req).execute()) {
+                    String body = res.body() != null ? res.body().string() : "[]";
+                    if (!res.isSuccessful()) {
+                        liveData.postValue(Result.error(parseRpcError(body, "Failed to load nearby memories.")));
+                        return;
                     }
+                    Type listType = new TypeToken<List<Memory>>() {}.getType();
+                    List<Memory> list = client.getGson().fromJson(body, listType);
+                    liveData.postValue(Result.success(list != null ? list : new ArrayList<>()));
                 }
+            } catch (Exception e) {
+                liveData.postValue(Result.error(e.getMessage() != null ? e.getMessage() : "Network error."));
             }
-
-            List<Memory> list = new ArrayList<>(deduped.values());
-            Collections.sort(list, (a, b) -> Double.compare(a.getDistanceMeters(), b.getDistanceMeters()));
-            enrichUserStateAndEmit(uid, list, liveData);
         });
-
         return liveData;
     }
 
@@ -106,59 +90,58 @@ public class MemoryRepository {
             liveData.setValue(Result.error("Not signed in."));
             return liveData;
         }
-
-        db.collection(COL_MEMORIES)
-                .whereEqualTo("visibility", Memory.VISIBILITY_PUBLIC)
-                .whereEqualTo("isActive", true)
-                .orderBy("createdAt", Query.Direction.DESCENDING)
-                .limit(30)
-                .get()
-                .addOnSuccessListener(snap -> {
-                    List<Memory> list = new ArrayList<>();
-                    for (DocumentSnapshot doc : snap.getDocuments()) {
-                        Memory m = doc.toObject(Memory.class);
-                        if (m != null) {
-                            if (hasLocation) {
-                                m.setDistanceMeters(GeoUtils.haversineDistanceMeters(userLat, userLon, m.getLatitude(), m.getLongitude()));
-                            }
-                            list.add(m);
-                        }
+        executor.execute(() -> {
+            try {
+                Request req = new Request.Builder()
+                        .url(client.getBaseUrl() + "/rest/v1/memories?visibility=eq.PUBLIC&is_active=eq.true&order=created_at.desc&limit=30")
+                        .get()
+                        .build();
+                try (Response res = client.getHttpClient().newCall(req).execute()) {
+                    String body = res.body() != null ? res.body().string() : "[]";
+                    if (!res.isSuccessful()) {
+                        liveData.postValue(Result.error("Failed to load memories."));
+                        return;
                     }
-                    enrichUserStateAndEmit(uid, list, liveData);
-                })
-                .addOnFailureListener(e -> liveData.setValue(
-                        Result.error(e.getMessage() != null ? e.getMessage() : "Failed to load memories.")
-                ));
+                    Type listType = new TypeToken<List<Memory>>() {}.getType();
+                    List<Memory> list = client.getGson().fromJson(body, listType);
+                    if (list == null) list = new ArrayList<>();
+                    enrichUnlockAndSaveState(uid, list);
+                    liveData.postValue(Result.success(list));
+                }
+            } catch (Exception e) {
+                liveData.postValue(Result.error(e.getMessage()));
+            }
+        });
         return liveData;
     }
 
-    private void enrichUserStateAndEmit(String uid, List<Memory> memories, MutableLiveData<Result<List<Memory>>> liveData) {
-        Task<QuerySnapshot> unlocksTask = db.collection(COL_MEMORY_UNLOCKS).whereEqualTo("userId", uid).get();
-        Task<QuerySnapshot> savedTask = db.collection(COL_SAVED_MEMORIES).whereEqualTo("userId", uid).get();
+    private void enrichUnlockAndSaveState(String uid, List<Memory> memories) throws IOException {
+        Set<String> unlockedIds = fetchMemoryIdSet(COL_MEMORY_UNLOCKS, uid);
+        Set<String> savedIds = fetchMemoryIdSet(COL_SAVED_MEMORIES, uid);
+        for (Memory m : memories) {
+            m.setUnlocked(uid.equals(m.getCreatorId()) || unlockedIds.contains(m.getMemoryId()));
+            m.setSaved(savedIds.contains(m.getMemoryId()));
+        }
+    }
 
-        Tasks.whenAllComplete(unlocksTask, savedTask).addOnCompleteListener(done -> {
-            Set<String> unlockedIds = new HashSet<>();
-            if (unlocksTask.isSuccessful() && unlocksTask.getResult() != null) {
-                for (DocumentSnapshot d : unlocksTask.getResult().getDocuments()) {
-                    String mid = d.getString("memoryId");
-                    if (mid != null) unlockedIds.add(mid);
+    private Set<String> fetchMemoryIdSet(String table, String uid) throws IOException {
+        Set<String> set = new HashSet<>();
+        Request req = new Request.Builder()
+                .url(client.getBaseUrl() + "/rest/v1/" + table + "?user_id=eq." + uid + "&select=memory_id")
+                .get()
+                .build();
+        try (Response res = client.getHttpClient().newCall(req).execute()) {
+            if (res.isSuccessful() && res.body() != null) {
+                JsonArray arr = JsonParser.parseString(res.body().string()).getAsJsonArray();
+                for (JsonElement el : arr) {
+                    JsonObject obj = el.getAsJsonObject();
+                    if (obj.has("memory_id") && !obj.get("memory_id").isJsonNull()) {
+                        set.add(obj.get("memory_id").getAsString());
+                    }
                 }
             }
-            Set<String> savedIds = new HashSet<>();
-            if (savedTask.isSuccessful() && savedTask.getResult() != null) {
-                for (DocumentSnapshot d : savedTask.getResult().getDocuments()) {
-                    String mid = d.getString("memoryId");
-                    if (mid != null) savedIds.add(mid);
-                }
-            }
-
-            for (Memory m : memories) {
-                boolean isCreator = uid.equals(m.getCreatorId());
-                m.setUnlocked(isCreator || unlockedIds.contains(m.getMemoryId()));
-                m.setSaved(savedIds.contains(m.getMemoryId()));
-            }
-            liveData.setValue(Result.success(memories));
-        });
+        }
+        return set;
     }
 
     public LiveData<Result<Memory>> createMemory(
@@ -181,79 +164,114 @@ public class MemoryRepository {
             return liveData;
         }
 
-        String memoryId = UUID.randomUUID().toString();
-        if (imageUri != null) {
-            String storagePath = "memories/" + uid + "/" + memoryId + "/cover.jpg";
-            StorageReference ref = storage.getReference().child(storagePath);
-            ref.putFile(imageUri)
-                    .addOnSuccessListener(taskSnapshot -> writeMemoryDocuments(
-                            liveData, memoryId, uid, creatorDisplayName, title, message, category,
-                            locationName, latitude, longitude, visibility, unlockType, unlockRadius, storagePath
-                    ))
-                    .addOnFailureListener(e -> liveData.setValue(
-                            Result.error("Photograph upload failed: " + (e.getMessage() != null ? e.getMessage() : "Network error"))
-                    ));
-        } else {
-            writeMemoryDocuments(
-                    liveData, memoryId, uid, creatorDisplayName, title, message, category,
-                    locationName, latitude, longitude, visibility, unlockType, unlockRadius, ""
-            );
-        }
+        executor.execute(() -> {
+            try {
+                String memoryId = UUID.randomUUID().toString();
+                String coverPath = "";
+
+                if (imageUri != null) {
+                    coverPath = uid + "/" + memoryId + "/cover.jpg";
+                    byte[] imageBytes = readBytesFromUri(imageUri);
+                    Request uploadReq = new Request.Builder()
+                            .url(client.getBaseUrl() + "/storage/v1/object/memory-photos/" + coverPath)
+                            .header("Content-Type", "image/jpeg")
+                            .post(RequestBody.create(imageBytes, JPEG))
+                            .build();
+                    try (Response uploadRes = client.getHttpClient().newCall(uploadReq).execute()) {
+                        if (!uploadRes.isSuccessful()) {
+                            liveData.postValue(Result.error("Photograph upload failed: " + SupabaseClient.extractErrorMessage(uploadRes)));
+                            return;
+                        }
+                    }
+                }
+
+                Memory memory = new Memory();
+                memory.setMemoryId(memoryId);
+                memory.setCreatorId(uid);
+                memory.setCreatorDisplayName(creatorDisplayName);
+                memory.setTitle(title.trim());
+                memory.setCategory(category);
+                memory.setLocationName(locationName.trim());
+                memory.setLatitude(latitude);
+                memory.setLongitude(longitude);
+                memory.setVisibility(visibility);
+                memory.setUnlockType(unlockType);
+                memory.setUnlockRadius(unlockRadius);
+                memory.setCoverImagePath(coverPath);
+                memory.setIsActive(true);
+                memory.setIsDemoData(false);
+
+                JsonObject memJson = new JsonObject();
+                memJson.addProperty("memory_id", memoryId);
+                memJson.addProperty("creator_id", uid);
+                memJson.addProperty("creator_display_name", creatorDisplayName);
+                memJson.addProperty("title", title.trim());
+                memJson.addProperty("category", category);
+                memJson.addProperty("location_name", locationName.trim());
+                memJson.addProperty("latitude", latitude);
+                memJson.addProperty("longitude", longitude);
+                memJson.addProperty("visibility", visibility);
+                memJson.addProperty("unlock_type", unlockType);
+                memJson.addProperty("unlock_radius", unlockRadius);
+                memJson.addProperty("cover_image_path", coverPath);
+                memJson.addProperty("is_active", true);
+                memJson.addProperty("is_demo_data", false);
+
+                Request memReq = new Request.Builder()
+                        .url(client.getBaseUrl() + "/rest/v1/memories")
+                        .header("Prefer", "return=minimal")
+                        .post(RequestBody.create(memJson.toString(), JSON))
+                        .build();
+
+                try (Response memRes = client.getHttpClient().newCall(memReq).execute()) {
+                    if (!memRes.isSuccessful()) {
+                        liveData.postValue(Result.error("Failed to publish memory: " + SupabaseClient.extractErrorMessage(memRes)));
+                        return;
+                    }
+                }
+
+                JsonObject contentJson = new JsonObject();
+                contentJson.addProperty("memory_id", memoryId);
+                contentJson.addProperty("message", message.trim());
+                JsonArray imgArr = new JsonArray();
+                if (!coverPath.isEmpty()) imgArr.add(coverPath);
+                contentJson.add("image_paths", imgArr);
+                contentJson.addProperty("additional_content", "");
+
+                Request contentReq = new Request.Builder()
+                        .url(client.getBaseUrl() + "/rest/v1/memory_content")
+                        .header("Prefer", "return=minimal")
+                        .post(RequestBody.create(contentJson.toString(), JSON))
+                        .build();
+
+                try (Response contentRes = client.getHttpClient().newCall(contentReq).execute()) {
+                    if (!contentRes.isSuccessful()) {
+                        liveData.postValue(Result.error("Failed to save story content."));
+                        return;
+                    }
+                }
+
+                memory.setUnlocked(true);
+                liveData.postValue(Result.success(memory));
+            } catch (Exception e) {
+                liveData.postValue(Result.error(e.getMessage() != null ? e.getMessage() : "Upload failed."));
+            }
+        });
+
         return liveData;
     }
 
-    private void writeMemoryDocuments(
-            MutableLiveData<Result<Memory>> liveData,
-            String memoryId,
-            String uid,
-            String creatorDisplayName,
-            String title,
-            String message,
-            String category,
-            String locationName,
-            double latitude,
-            double longitude,
-            String visibility,
-            String unlockType,
-            int unlockRadius,
-            String coverImagePath
-    ) {
-        Timestamp now = Timestamp.now();
-        Memory memory = new Memory();
-        memory.setMemoryId(memoryId);
-        memory.setCreatorId(uid);
-        memory.setCreatorDisplayName(creatorDisplayName);
-        memory.setTitle(title.trim());
-        memory.setCategory(category);
-        memory.setLocationName(locationName.trim());
-        memory.setLatitude(latitude);
-        memory.setLongitude(longitude);
-        memory.setGeohash(GeoUtils.encodeGeohash(latitude, longitude));
-        memory.setVisibility(visibility);
-        memory.setUnlockType(unlockType);
-        memory.setUnlockRadius(unlockRadius);
-        memory.setCoverImagePath(coverImagePath);
-        memory.setCreatedAt(now);
-        memory.setUpdatedAt(now);
-        memory.setIsActive(true);
-        memory.setIsDemoData(false);
-        memory.setUnlocked(true);
-
-        List<String> imagePaths = new ArrayList<>();
-        if (coverImagePath != null && !coverImagePath.isEmpty()) {
-            imagePaths.add(coverImagePath);
+    private byte[] readBytesFromUri(Uri uri) throws IOException {
+        try (InputStream is = appContext.getContentResolver().openInputStream(uri);
+             ByteArrayOutputStream buffer = new ByteArrayOutputStream()) {
+            if (is == null) throw new IOException("Cannot read selected image.");
+            byte[] data = new byte[8192];
+            int nRead;
+            while ((nRead = is.read(data, 0, data.length)) != -1) {
+                buffer.write(data, 0, nRead);
+            }
+            return buffer.toByteArray();
         }
-        MemoryContent content = new MemoryContent(message.trim(), imagePaths, "");
-
-        WriteBatch batch = db.batch();
-        batch.set(db.collection(COL_MEMORIES).document(memoryId), memory);
-        batch.set(db.collection(COL_MEMORY_CONTENT).document(memoryId), content);
-
-        batch.commit()
-                .addOnSuccessListener(unused -> liveData.setValue(Result.success(memory)))
-                .addOnFailureListener(e -> liveData.setValue(
-                        Result.error("Failed to save capsule: " + (e.getMessage() != null ? e.getMessage() : "Unknown error"))
-                ));
     }
 
     public LiveData<Result<Memory>> fetchMemoryById(String memoryId) {
@@ -263,134 +281,141 @@ public class MemoryRepository {
             liveData.setValue(Result.error("Not signed in."));
             return liveData;
         }
-        db.collection(COL_MEMORIES).document(memoryId).get()
-                .addOnSuccessListener(doc -> {
-                    Memory m = doc.toObject(Memory.class);
-                    if (m == null) {
-                        liveData.setValue(Result.error("Memory not found."));
+        executor.execute(() -> {
+            try {
+                Request req = new Request.Builder()
+                        .url(client.getBaseUrl() + "/rest/v1/memories?memory_id=eq." + memoryId + "&select=*")
+                        .get()
+                        .build();
+                try (Response res = client.getHttpClient().newCall(req).execute()) {
+                    String body = res.body() != null ? res.body().string() : "[]";
+                    JsonArray arr = JsonParser.parseString(body).getAsJsonArray();
+                    if (arr.size() == 0) {
+                        liveData.postValue(Result.error("Memory not found."));
                         return;
                     }
-                    enrichUserStateAndEmitSingle(uid, m, liveData);
-                })
-                .addOnFailureListener(e -> liveData.setValue(
-                        Result.error(e.getMessage() != null ? e.getMessage() : "Failed to load memory.")
-                ));
-        return liveData;
-    }
-
-    private void enrichUserStateAndEmitSingle(String uid, Memory m, MutableLiveData<Result<Memory>> liveData) {
-        String key = uid + "_" + m.getMemoryId();
-        Task<DocumentSnapshot> unlockDoc = db.collection(COL_MEMORY_UNLOCKS).document(key).get();
-        Task<DocumentSnapshot> savedDoc = db.collection(COL_SAVED_MEMORIES).document(key).get();
-        Tasks.whenAllComplete(unlockDoc, savedDoc).addOnCompleteListener(done -> {
-            boolean unlocked = uid.equals(m.getCreatorId())
-                    || (unlockDoc.isSuccessful() && unlockDoc.getResult() != null && unlockDoc.getResult().exists());
-            boolean saved = savedDoc.isSuccessful() && savedDoc.getResult() != null && savedDoc.getResult().exists();
-            m.setUnlocked(unlocked);
-            m.setSaved(saved);
-            liveData.setValue(Result.success(m));
+                    Memory m = client.getGson().fromJson(arr.get(0), Memory.class);
+                    List<Memory> single = new ArrayList<>();
+                    single.add(m);
+                    enrichUnlockAndSaveState(uid, single);
+                    liveData.postValue(Result.success(m));
+                }
+            } catch (Exception e) {
+                liveData.postValue(Result.error(e.getMessage()));
+            }
         });
+        return liveData;
     }
 
     public LiveData<Result<MemoryContent>> fetchAuthorizedMemoryContent(String memoryId) {
         MutableLiveData<Result<MemoryContent>> liveData = new MutableLiveData<>(Result.loading());
-        db.collection(COL_MEMORY_CONTENT).document(memoryId).get()
-                .addOnSuccessListener(doc -> {
-                    if (doc.exists()) {
-                        liveData.setValue(Result.success(doc.toObject(MemoryContent.class)));
-                    } else {
-                        liveData.setValue(Result.error("Memory content unavailable."));
+        executor.execute(() -> {
+            try {
+                Request req = new Request.Builder()
+                        .url(client.getBaseUrl() + "/rest/v1/memory_content?memory_id=eq." + memoryId + "&select=*")
+                        .get()
+                        .build();
+                try (Response res = client.getHttpClient().newCall(req).execute()) {
+                    String body = res.body() != null ? res.body().string() : "[]";
+                    if (!res.isSuccessful()) {
+                        liveData.postValue(Result.error("Access denied or locked."));
+                        return;
                     }
-                })
-                .addOnFailureListener(e -> liveData.setValue(
-                        Result.error("Access denied or locked: " + e.getMessage())
-                ));
+                    JsonArray arr = JsonParser.parseString(body).getAsJsonArray();
+                    if (arr.size() == 0) {
+                        liveData.postValue(Result.error("Memory content unavailable or still locked."));
+                        return;
+                    }
+                    MemoryContent content = client.getGson().fromJson(arr.get(0), MemoryContent.class);
+                    liveData.postValue(Result.success(content));
+                }
+            } catch (Exception e) {
+                liveData.postValue(Result.error(e.getMessage()));
+            }
+        });
         return liveData;
     }
 
     public LiveData<Result<MemoryContent>> unlockByGps(String memoryId, double latitude, double longitude, float accuracyMeters) {
         MutableLiveData<Result<MemoryContent>> liveData = new MutableLiveData<>(Result.loading());
-        Map<String, Object> data = new HashMap<>();
-        data.put("memoryId", memoryId);
-        data.put("latitude", latitude);
-        data.put("longitude", longitude);
-        data.put("accuracyMeters", (double) accuracyMeters);
+        executor.execute(() -> {
+            try {
+                JsonObject params = new JsonObject();
+                params.addProperty("p_memory_id", memoryId);
+                params.addProperty("p_lat", latitude);
+                params.addProperty("p_lon", longitude);
+                params.addProperty("p_accuracy", (double) accuracyMeters);
 
-        functions.getHttpsCallable("unlockMemoryByGps")
-                .call(data)
-                .addOnSuccessListener(res -> {
-                    @SuppressWarnings("unchecked")
-                    Map<String, Object> body = (Map<String, Object>) res.getData();
-                    MemoryContent content = parseContentFromFunction(body);
-                    liveData.setValue(Result.success(content));
-                })
-                .addOnFailureListener(e -> liveData.setValue(
-                        Result.error(e.getMessage() != null ? e.getMessage() : "GPS unlock failed.")
-                ));
+                Request req = new Request.Builder()
+                        .url(client.getBaseUrl() + "/rest/v1/rpc/unlock_memory_by_gps")
+                        .post(RequestBody.create(params.toString(), JSON))
+                        .build();
+                try (Response res = client.getHttpClient().newCall(req).execute()) {
+                    String body = res.body() != null ? res.body().string() : "";
+                    if (!res.isSuccessful()) {
+                        liveData.postValue(Result.error(parseRpcError(body, "GPS unlock failed.")));
+                        return;
+                    }
+                    MemoryContent content = client.getGson().fromJson(body, MemoryContent.class);
+                    liveData.postValue(Result.success(content));
+                }
+            } catch (Exception e) {
+                liveData.postValue(Result.error(e.getMessage()));
+            }
+        });
         return liveData;
     }
 
     public LiveData<Result<String>> generateQrPayload(String memoryId) {
         MutableLiveData<Result<String>> liveData = new MutableLiveData<>(Result.loading());
-        Map<String, Object> data = new HashMap<>();
-        data.put("memoryId", memoryId);
-
-        functions.getHttpsCallable("generateQrToken")
-                .call(data)
-                .addOnSuccessListener(res -> {
-                    @SuppressWarnings("unchecked")
-                    Map<String, Object> body = (Map<String, Object>) res.getData();
-                    String payload = body != null ? (String) body.get("qrPayload") : null;
-                    if (payload != null) {
-                        liveData.setValue(Result.success(payload));
-                    } else {
-                        liveData.setValue(Result.error("Empty QR payload returned."));
+        executor.execute(() -> {
+            try {
+                JsonObject params = new JsonObject();
+                params.addProperty("p_memory_id", memoryId);
+                Request req = new Request.Builder()
+                        .url(client.getBaseUrl() + "/rest/v1/rpc/generate_qr_token")
+                        .post(RequestBody.create(params.toString(), JSON))
+                        .build();
+                try (Response res = client.getHttpClient().newCall(req).execute()) {
+                    String body = res.body() != null ? res.body().string() : "";
+                    if (!res.isSuccessful()) {
+                        liveData.postValue(Result.error(parseRpcError(body, "Failed to generate QR seal.")));
+                        return;
                     }
-                })
-                .addOnFailureListener(e -> liveData.setValue(
-                        Result.error(e.getMessage() != null ? e.getMessage() : "Failed to generate QR seal.")
-                ));
+                    JsonObject obj = JsonParser.parseString(body).getAsJsonObject();
+                    liveData.postValue(Result.success(obj.get("qr_payload").getAsString()));
+                }
+            } catch (Exception e) {
+                liveData.postValue(Result.error(e.getMessage()));
+            }
+        });
         return liveData;
     }
 
     public LiveData<Result<String>> unlockByQr(String qrPayload) {
         MutableLiveData<Result<String>> liveData = new MutableLiveData<>(Result.loading());
-        Map<String, Object> data = new HashMap<>();
-        data.put("qrPayload", qrPayload);
-
-        functions.getHttpsCallable("unlockMemoryByQr")
-                .call(data)
-                .addOnSuccessListener(res -> {
-                    @SuppressWarnings("unchecked")
-                    Map<String, Object> body = (Map<String, Object>) res.getData();
-                    String memoryId = body != null ? (String) body.get("memoryId") : null;
-                    if (memoryId != null) {
-                        liveData.setValue(Result.success(memoryId));
-                    } else {
-                        liveData.setValue(Result.error("Invalid QR response."));
+        executor.execute(() -> {
+            try {
+                JsonObject params = new JsonObject();
+                params.addProperty("p_qr_payload", qrPayload);
+                Request req = new Request.Builder()
+                        .url(client.getBaseUrl() + "/rest/v1/rpc/unlock_memory_by_qr")
+                        .post(RequestBody.create(params.toString(), JSON))
+                        .build();
+                try (Response res = client.getHttpClient().newCall(req).execute()) {
+                    String body = res.body() != null ? res.body().string() : "";
+                    if (!res.isSuccessful()) {
+                        liveData.postValue(Result.error(parseRpcError(body, "Invalid or unauthorized QR seal.")));
+                        return;
                     }
-                })
-                .addOnFailureListener(e -> liveData.setValue(
-                        Result.error(e.getMessage() != null ? e.getMessage() : "Invalid or unauthorized QR code.")
-                ));
-        return liveData;
-    }
-
-    @SuppressWarnings("unchecked")
-    private MemoryContent parseContentFromFunction(Map<String, Object> body) {
-        MemoryContent content = new MemoryContent();
-        if (body == null) return content;
-        Object rawContent = body.get("content");
-        if (rawContent instanceof Map) {
-            Map<String, Object> map = (Map<String, Object>) rawContent;
-            content.setMessage((String) map.get("message"));
-            Object imgs = map.get("imagePaths");
-            if (imgs instanceof List) {
-                content.setImagePaths((List<String>) imgs);
+                    JsonObject obj = JsonParser.parseString(body).getAsJsonObject();
+                    liveData.postValue(Result.success(obj.get("memory_id").getAsString()));
+                }
+            } catch (Exception e) {
+                liveData.postValue(Result.error(e.getMessage()));
             }
-            content.setAdditionalContent((String) map.get("additionalContent"));
-        }
-        return content;
+        });
+        return liveData;
     }
 
     public LiveData<Result<Boolean>> toggleSaveMemory(String memoryId, boolean currentlySaved) {
@@ -400,50 +425,91 @@ public class MemoryRepository {
             liveData.setValue(Result.error("Not signed in."));
             return liveData;
         }
-        String docId = uid + "_" + memoryId;
-        if (currentlySaved) {
-            db.collection(COL_SAVED_MEMORIES).document(docId).delete()
-                    .addOnSuccessListener(unused -> liveData.setValue(Result.success(false)))
-                    .addOnFailureListener(e -> liveData.setValue(Result.error(e.getMessage())));
-        } else {
-            Map<String, Object> save = new HashMap<>();
-            save.put("userId", uid);
-            save.put("memoryId", memoryId);
-            save.put("savedAt", Timestamp.now());
-            db.collection(COL_SAVED_MEMORIES).document(docId).set(save)
-                    .addOnSuccessListener(unused -> liveData.setValue(Result.success(true)))
-                    .addOnFailureListener(e -> liveData.setValue(Result.error(e.getMessage())));
-        }
+        String saveId = uid + "_" + memoryId;
+        executor.execute(() -> {
+            try {
+                Request req;
+                if (currentlySaved) {
+                    req = new Request.Builder()
+                            .url(client.getBaseUrl() + "/rest/v1/saved_memories?save_id=eq." + saveId)
+                            .delete()
+                            .build();
+                } else {
+                    JsonObject obj = new JsonObject();
+                    obj.addProperty("save_id", saveId);
+                    obj.addProperty("user_id", uid);
+                    obj.addProperty("memory_id", memoryId);
+                    req = new Request.Builder()
+                            .url(client.getBaseUrl() + "/rest/v1/saved_memories")
+                            .header("Prefer", "return=minimal")
+                            .post(RequestBody.create(obj.toString(), JSON))
+                            .build();
+                }
+                try (Response res = client.getHttpClient().newCall(req).execute()) {
+                    if (res.isSuccessful()) {
+                        liveData.postValue(Result.success(!currentlySaved));
+                    } else {
+                        liveData.postValue(Result.error("Could not update saved state."));
+                    }
+                }
+            } catch (Exception e) {
+                liveData.postValue(Result.error(e.getMessage()));
+            }
+        });
         return liveData;
     }
 
     public LiveData<Result<Void>> updateOwnMemory(String memoryId, String newTitle, String newMessage, String newVisibility) {
         MutableLiveData<Result<Void>> liveData = new MutableLiveData<>(Result.loading());
-        WriteBatch batch = db.batch();
-        Map<String, Object> memUpdates = new HashMap<>();
-        memUpdates.put("title", newTitle.trim());
-        memUpdates.put("visibility", newVisibility);
-        memUpdates.put("updatedAt", Timestamp.now());
-        batch.update(db.collection(COL_MEMORIES).document(memoryId), memUpdates);
+        executor.execute(() -> {
+            try {
+                JsonObject memUpdates = new JsonObject();
+                memUpdates.addProperty("title", newTitle.trim());
+                memUpdates.addProperty("visibility", newVisibility);
+                Request memReq = new Request.Builder()
+                        .url(client.getBaseUrl() + "/rest/v1/memories?memory_id=eq." + memoryId)
+                        .patch(RequestBody.create(memUpdates.toString(), JSON))
+                        .build();
+                try (Response res = client.getHttpClient().newCall(memReq).execute()) {
+                    if (!res.isSuccessful()) {
+                        liveData.postValue(Result.error("Failed to update memory."));
+                        return;
+                    }
+                }
 
-        Map<String, Object> contentUpdates = new HashMap<>();
-        contentUpdates.put("message", newMessage.trim());
-        batch.update(db.collection(COL_MEMORY_CONTENT).document(memoryId), contentUpdates);
-
-        batch.commit()
-                .addOnSuccessListener(unused -> liveData.setValue(Result.success(null)))
-                .addOnFailureListener(e -> liveData.setValue(Result.error(e.getMessage())));
+                JsonObject contentUpdates = new JsonObject();
+                contentUpdates.addProperty("message", newMessage.trim());
+                Request contentReq = new Request.Builder()
+                        .url(client.getBaseUrl() + "/rest/v1/memory_content?memory_id=eq." + memoryId)
+                        .patch(RequestBody.create(contentUpdates.toString(), JSON))
+                        .build();
+                try (Response res = client.getHttpClient().newCall(contentReq).execute()) {
+                    if (res.isSuccessful()) liveData.postValue(Result.success(null));
+                    else liveData.postValue(Result.error("Failed to update story."));
+                }
+            } catch (Exception e) {
+                liveData.postValue(Result.error(e.getMessage()));
+            }
+        });
         return liveData;
     }
 
     public LiveData<Result<Void>> deleteOwnMemory(String memoryId) {
         MutableLiveData<Result<Void>> liveData = new MutableLiveData<>(Result.loading());
-        WriteBatch batch = db.batch();
-        batch.delete(db.collection(COL_MEMORY_CONTENT).document(memoryId));
-        batch.delete(db.collection(COL_MEMORIES).document(memoryId));
-        batch.commit()
-                .addOnSuccessListener(unused -> liveData.setValue(Result.success(null)))
-                .addOnFailureListener(e -> liveData.setValue(Result.error(e.getMessage())));
+        executor.execute(() -> {
+            try {
+                Request req = new Request.Builder()
+                        .url(client.getBaseUrl() + "/rest/v1/memories?memory_id=eq." + memoryId)
+                        .delete()
+                        .build();
+                try (Response res = client.getHttpClient().newCall(req).execute()) {
+                    if (res.isSuccessful()) liveData.postValue(Result.success(null));
+                    else liveData.postValue(Result.error("Failed to delete memory."));
+                }
+            } catch (Exception e) {
+                liveData.postValue(Result.error(e.getMessage()));
+            }
+        });
         return liveData;
     }
 
@@ -454,17 +520,26 @@ public class MemoryRepository {
             liveData.setValue(Result.error("Not signed in."));
             return liveData;
         }
-        String reportId = UUID.randomUUID().toString();
-        Map<String, Object> report = new HashMap<>();
-        report.put("reportId", reportId);
-        report.put("memoryId", memoryId);
-        report.put("reporterId", uid);
-        report.put("reason", reason.trim());
-        report.put("createdAt", Timestamp.now());
-        report.put("status", "PENDING");
-        db.collection(COL_REPORTS).document(reportId).set(report)
-                .addOnSuccessListener(unused -> liveData.setValue(Result.success(null)))
-                .addOnFailureListener(e -> liveData.setValue(Result.error(e.getMessage())));
+        executor.execute(() -> {
+            try {
+                JsonObject obj = new JsonObject();
+                obj.addProperty("memory_id", memoryId);
+                obj.addProperty("reporter_id", uid);
+                obj.addProperty("reason", reason.trim());
+                obj.addProperty("status", "PENDING");
+                Request req = new Request.Builder()
+                        .url(client.getBaseUrl() + "/rest/v1/reports")
+                        .header("Prefer", "return=minimal")
+                        .post(RequestBody.create(obj.toString(), JSON))
+                        .build();
+                try (Response res = client.getHttpClient().newCall(req).execute()) {
+                    if (res.isSuccessful()) liveData.postValue(Result.success(null));
+                    else liveData.postValue(Result.error("Report failed."));
+                }
+            } catch (Exception e) {
+                liveData.postValue(Result.error(e.getMessage()));
+            }
+        });
         return liveData;
     }
 
@@ -475,79 +550,69 @@ public class MemoryRepository {
             liveData.setValue(Result.error("Not signed in."));
             return liveData;
         }
-        db.collection(COL_MEMORIES)
-                .whereEqualTo("creatorId", uid)
-                .whereEqualTo("isActive", true)
-                .orderBy("createdAt", Query.Direction.DESCENDING)
-                .get()
-                .addOnSuccessListener(snap -> {
-                    List<Memory> list = new ArrayList<>();
-                    for (DocumentSnapshot d : snap.getDocuments()) {
-                        Memory m = d.toObject(Memory.class);
-                        if (m != null) {
-                            m.setUnlocked(true);
-                            list.add(m);
-                        }
-                    }
-                    liveData.setValue(Result.success(list));
-                })
-                .addOnFailureListener(e -> liveData.setValue(Result.error(e.getMessage())));
+        executor.execute(() -> {
+            try {
+                Request req = new Request.Builder()
+                        .url(client.getBaseUrl() + "/rest/v1/memories?creator_id=eq." + uid + "&is_active=eq.true&order=created_at.desc")
+                        .get()
+                        .build();
+                try (Response res = client.getHttpClient().newCall(req).execute()) {
+                    String body = res.body() != null ? res.body().string() : "[]";
+                    Type listType = new TypeToken<List<Memory>>() {}.getType();
+                    List<Memory> list = client.getGson().fromJson(body, listType);
+                    if (list == null) list = new ArrayList<>();
+                    for (Memory m : list) m.setUnlocked(true);
+                    liveData.postValue(Result.success(list));
+                }
+            } catch (Exception e) {
+                liveData.postValue(Result.error(e.getMessage()));
+            }
+        });
         return liveData;
     }
 
-    public LiveData<Result<List<Memory>>> fetchMemoriesFromCollection(String collectionName) {
+    public LiveData<Result<List<Memory>>> fetchMemoriesFromCollection(String tableName) {
         MutableLiveData<Result<List<Memory>>> liveData = new MutableLiveData<>(Result.loading());
         String uid = authRepository.getCurrentUserId();
         if (uid == null) {
             liveData.setValue(Result.error("Not signed in."));
             return liveData;
         }
-        db.collection(collectionName)
-                .whereEqualTo("userId", uid)
-                .get()
-                .addOnSuccessListener(snap -> {
-                    List<Task<DocumentSnapshot>> memoryTasks = new ArrayList<>();
-                    for (DocumentSnapshot d : snap.getDocuments()) {
-                        String mid = d.getString("memoryId");
-                        if (mid != null) {
-                            memoryTasks.add(db.collection(COL_MEMORIES).document(mid).get());
-                        }
-                    }
-                    if (memoryTasks.isEmpty()) {
-                        liveData.setValue(Result.success(new ArrayList<>()));
-                        return;
-                    }
-                    Tasks.whenAllComplete(memoryTasks).addOnCompleteListener(done -> {
-                        List<Memory> result = new ArrayList<>();
-                        for (Task<DocumentSnapshot> t : memoryTasks) {
-                            if (t.isSuccessful() && t.getResult() != null && t.getResult().exists()) {
-                                Memory m = t.getResult().toObject(Memory.class);
-                                if (m != null && m.getIsActive()) {
-                                    result.add(m);
-                                }
-                            }
-                        }
-                        enrichUserStateAndEmit(uid, result, liveData);
-                    });
-                })
-                .addOnFailureListener(e -> liveData.setValue(Result.error(e.getMessage())));
+        executor.execute(() -> {
+            try {
+                Set<String> ids = fetchMemoryIdSet(tableName, uid);
+                if (ids.isEmpty()) {
+                    liveData.postValue(Result.success(new ArrayList<>()));
+                    return;
+                }
+                List<Memory> result = fetchMemoriesByIdListSync(new ArrayList<>(ids));
+                enrichUnlockAndSaveState(uid, result);
+                liveData.postValue(Result.success(result));
+            } catch (Exception e) {
+                liveData.postValue(Result.error(e.getMessage()));
+            }
+        });
         return liveData;
     }
 
     public LiveData<Result<List<MemoryTrail>>> fetchTrails() {
         MutableLiveData<Result<List<MemoryTrail>>> liveData = new MutableLiveData<>(Result.loading());
-        db.collection(COL_MEMORY_TRAILS)
-                .whereEqualTo("isActive", true)
-                .get()
-                .addOnSuccessListener(snap -> {
-                    List<MemoryTrail> trails = new ArrayList<>();
-                    for (DocumentSnapshot d : snap.getDocuments()) {
-                        MemoryTrail t = d.toObject(MemoryTrail.class);
-                        if (t != null) trails.add(t);
-                    }
-                    liveData.setValue(Result.success(trails));
-                })
-                .addOnFailureListener(e -> liveData.setValue(Result.error(e.getMessage())));
+        executor.execute(() -> {
+            try {
+                Request req = new Request.Builder()
+                        .url(client.getBaseUrl() + "/rest/v1/memory_trails?is_active=eq.true&select=*")
+                        .get()
+                        .build();
+                try (Response res = client.getHttpClient().newCall(req).execute()) {
+                    String body = res.body() != null ? res.body().string() : "[]";
+                    Type listType = new TypeToken<List<MemoryTrail>>() {}.getType();
+                    List<MemoryTrail> trails = client.getGson().fromJson(body, listType);
+                    liveData.postValue(Result.success(trails != null ? trails : new ArrayList<>()));
+                }
+            } catch (Exception e) {
+                liveData.postValue(Result.error(e.getMessage()));
+            }
+        });
         return liveData;
     }
 
@@ -558,24 +623,44 @@ public class MemoryRepository {
             liveData.setValue(Result.success(new ArrayList<>()));
             return liveData;
         }
-        List<Task<DocumentSnapshot>> tasks = new ArrayList<>();
-        for (String id : memoryIds) {
-            tasks.add(db.collection(COL_MEMORIES).document(id).get());
-        }
-        Tasks.whenAllComplete(tasks).addOnCompleteListener(done -> {
-            List<Memory> list = new ArrayList<>();
-            for (Task<DocumentSnapshot> t : tasks) {
-                if (t.isSuccessful() && t.getResult() != null && t.getResult().exists()) {
-                    Memory m = t.getResult().toObject(Memory.class);
-                    if (m != null && m.getIsActive()) list.add(m);
-                }
+        executor.execute(() -> {
+            try {
+                List<Memory> result = fetchMemoriesByIdListSync(memoryIds);
+                enrichUnlockAndSaveState(uid, result);
+                liveData.postValue(Result.success(result));
+            } catch (Exception e) {
+                liveData.postValue(Result.error(e.getMessage()));
             }
-            enrichUserStateAndEmit(uid, list, liveData);
         });
         return liveData;
     }
 
-    public StorageReference getStorageReference(String path) {
-        return storage.getReference().child(path);
+    private List<Memory> fetchMemoriesByIdListSync(List<String> ids) throws IOException {
+        if (ids.isEmpty()) return new ArrayList<>();
+        String joined = String.join(",", ids);
+        Request req = new Request.Builder()
+                .url(client.getBaseUrl() + "/rest/v1/memories?memory_id=in.(" + joined + ")&is_active=eq.true")
+                .get()
+                .build();
+        try (Response res = client.getHttpClient().newCall(req).execute()) {
+            String body = res.body() != null ? res.body().string() : "[]";
+            Type listType = new TypeToken<List<Memory>>() {}.getType();
+            List<Memory> list = client.getGson().fromJson(body, listType);
+            return list != null ? list : new ArrayList<>();
+        }
+    }
+
+    public String getPublicPhotoUrl(String path) {
+        return client.getPublicPhotoUrl(path);
+    }
+
+    private String parseRpcError(String body, String fallback) {
+        try {
+            JsonObject obj = JsonParser.parseString(body).getAsJsonObject();
+            if (obj.has("message")) return obj.get("message").getAsString();
+            if (obj.has("hint") && !obj.get("hint").isJsonNull()) return obj.get("hint").getAsString();
+        } catch (Exception ignored) {
+        }
+        return fallback;
     }
 }

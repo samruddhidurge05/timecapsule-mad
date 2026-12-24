@@ -26,7 +26,6 @@ import com.timecapsule.app.presentation.scanner.QrDisplayActivity;
 import com.timecapsule.app.presentation.scanner.QrScannerActivity;
 import com.timecapsule.app.utils.GeoUtils;
 import com.timecapsule.app.utils.NotificationHelper;
-import java.text.SimpleDateFormat;
 import java.util.Locale;
 
 public class MemoryDetailActivity extends AppCompatActivity {
@@ -152,9 +151,8 @@ public class MemoryDetailActivity extends AppCompatActivity {
                 ? currentMemory.getCreatorDisplayName()
                 : "Anonymous Explorer";
         String dateStr = "";
-        if (currentMemory != null && currentMemory.getCreatedAt() != null) {
-            dateStr = " • " + new SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
-                    .format(currentMemory.getCreatedAt().toDate());
+        if (currentMemory != null && currentMemory.getCreatedAt() != null && currentMemory.getCreatedAt().length() >= 10) {
+            dateStr = " • " + currentMemory.getCreatedAt().substring(0, 10);
         }
         binding.tvUnlockedCreatorDate.setText("Preserved by " + creator + dateStr);
 
@@ -162,11 +160,8 @@ public class MemoryDetailActivity extends AppCompatActivity {
             String path = content.getImagePaths().get(0);
             if (path != null && !path.isEmpty()) {
                 binding.ivUnlockedPhoto.setVisibility(View.VISIBLE);
-                ServiceLocator.getInstance().getMemoryRepository()
-                        .getStorageReference(path)
-                        .getDownloadUrl()
-                        .addOnSuccessListener(uri -> Glide.with(this).load(uri).into(binding.ivUnlockedPhoto))
-                        .addOnFailureListener(e -> binding.ivUnlockedPhoto.setVisibility(View.GONE));
+                String url = ServiceLocator.getInstance().getMemoryRepository().getPublicPhotoUrl(path);
+                Glide.with(this).load(url).into(binding.ivUnlockedPhoto);
             }
         }
     }

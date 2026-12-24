@@ -1,7 +1,6 @@
 package com.timecapsule.app.domain.model;
 
-import com.google.firebase.Timestamp;
-import com.google.firebase.firestore.Exclude;
+import com.google.gson.annotations.SerializedName;
 
 public class Memory {
     public static final String VISIBILITY_PUBLIC = "PUBLIC";
@@ -9,29 +8,44 @@ public class Memory {
     public static final String UNLOCK_GPS = "GPS";
     public static final String UNLOCK_QR = "QR";
 
+    @SerializedName("memory_id")
     private String memoryId;
+    @SerializedName("creator_id")
     private String creatorId;
+    @SerializedName("creator_display_name")
     private String creatorDisplayName;
+    @SerializedName("title")
     private String title;
+    @SerializedName("category")
     private String category;
+    @SerializedName("location_name")
     private String locationName;
+    @SerializedName("latitude")
     private double latitude;
+    @SerializedName("longitude")
     private double longitude;
-    private String geohash;
+    @SerializedName("visibility")
     private String visibility;
+    @SerializedName("unlock_type")
     private String unlockType;
+    @SerializedName("unlock_radius")
     private int unlockRadius;
+    @SerializedName("cover_image_path")
     private String coverImagePath;
-    private Timestamp createdAt;
-    private Timestamp updatedAt;
-    private boolean isActive;
-    private boolean isDemoData;
+    @SerializedName("created_at")
+    private String createdAt;
+    @SerializedName("updated_at")
+    private String updatedAt;
+    @SerializedName("is_active")
+    private boolean isActive = true;
+    @SerializedName("is_demo_data")
+    private boolean isDemoData = false;
 
-    @Exclude
+    @SerializedName("distance_meters")
     private double distanceMeters = -1;
-    @Exclude
+    @SerializedName("unlocked")
     private boolean unlocked = false;
-    @Exclude
+    @SerializedName("saved")
     private boolean saved = false;
 
     public Memory() {
@@ -61,9 +75,6 @@ public class Memory {
     public double getLongitude() { return longitude; }
     public void setLongitude(double longitude) { this.longitude = longitude; }
 
-    public String getGeohash() { return geohash; }
-    public void setGeohash(String geohash) { this.geohash = geohash; }
-
     public String getVisibility() { return visibility; }
     public void setVisibility(String visibility) { this.visibility = visibility; }
 
@@ -76,11 +87,11 @@ public class Memory {
     public String getCoverImagePath() { return coverImagePath; }
     public void setCoverImagePath(String coverImagePath) { this.coverImagePath = coverImagePath; }
 
-    public Timestamp getCreatedAt() { return createdAt; }
-    public void setCreatedAt(Timestamp createdAt) { this.createdAt = createdAt; }
+    public String getCreatedAt() { return createdAt; }
+    public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }
 
-    public Timestamp getUpdatedAt() { return updatedAt; }
-    public void setUpdatedAt(Timestamp updatedAt) { this.updatedAt = updatedAt; }
+    public String getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(String updatedAt) { this.updatedAt = updatedAt; }
 
     public boolean getIsActive() { return isActive; }
     public void setIsActive(boolean active) { isActive = active; }
@@ -88,27 +99,19 @@ public class Memory {
     public boolean getIsDemoData() { return isDemoData; }
     public void setIsDemoData(boolean demoData) { isDemoData = demoData; }
 
-    @Exclude
     public double getDistanceMeters() { return distanceMeters; }
-    @Exclude
     public void setDistanceMeters(double distanceMeters) { this.distanceMeters = distanceMeters; }
 
-    @Exclude
     public boolean isUnlocked() { return unlocked; }
-    @Exclude
     public void setUnlocked(boolean unlocked) { this.unlocked = unlocked; }
 
-    @Exclude
     public boolean isSaved() { return saved; }
-    @Exclude
     public void setSaved(boolean saved) { this.saved = saved; }
 
-    @Exclude
     public boolean isPublic() {
         return VISIBILITY_PUBLIC.equalsIgnoreCase(visibility);
     }
 
-    @Exclude
     public boolean isQrUnlock() {
         return UNLOCK_QR.equalsIgnoreCase(unlockType);
     }

@@ -3,7 +3,8 @@ package com.timecapsule.app.di;
 import android.content.Context;
 import com.timecapsule.app.data.local.DraftDao;
 import com.timecapsule.app.data.local.TimeCapsuleDbHelper;
-import com.timecapsule.app.data.remote.FirebaseDataSource;
+import com.timecapsule.app.data.remote.SessionManager;
+import com.timecapsule.app.data.remote.SupabaseClient;
 import com.timecapsule.app.data.repository.AuthRepository;
 import com.timecapsule.app.data.repository.DraftRepository;
 import com.timecapsule.app.data.repository.MemoryRepository;
@@ -13,7 +14,8 @@ import com.timecapsule.app.utils.PrefsManager;
 public final class ServiceLocator {
     private static volatile ServiceLocator instance;
 
-    private final FirebaseDataSource firebaseDataSource;
+    private final SessionManager sessionManager;
+    private final SupabaseClient supabaseClient;
     private final AuthRepository authRepository;
     private final MemoryRepository memoryRepository;
     private final DraftRepository draftRepository;
@@ -22,9 +24,10 @@ public final class ServiceLocator {
 
     private ServiceLocator(Context context) {
         Context appContext = context.getApplicationContext();
-        this.firebaseDataSource = new FirebaseDataSource();
-        this.authRepository = new AuthRepository(firebaseDataSource);
-        this.memoryRepository = new MemoryRepository(firebaseDataSource, authRepository);
+        this.sessionManager = new SessionManager(appContext);
+        this.supabaseClient = new SupabaseClient(sessionManager);
+        this.authRepository = new AuthRepository(supabaseClient);
+        this.memoryRepository = new MemoryRepository(appContext, supabaseClient, authRepository);
         TimeCapsuleDbHelper dbHelper = new TimeCapsuleDbHelper(appContext);
         this.draftRepository = new DraftRepository(new DraftDao(dbHelper), memoryRepository);
         this.locationHelper = new LocationHelper(appContext);

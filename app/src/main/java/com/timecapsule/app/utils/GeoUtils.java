@@ -1,7 +1,5 @@
 package com.timecapsule.app.utils;
 
-import com.firebase.geofire.GeoFireUtils;
-import com.firebase.geofire.GeoLocation;
 import java.util.Locale;
 
 public final class GeoUtils {
@@ -28,9 +26,5 @@ public final class GeoUtils {
             return String.format(Locale.getDefault(), "%d m away", Math.round(distanceMeters));
         }
         return String.format(Locale.getDefault(), "%.1f km away", distanceMeters / 1000.0);
-    }
-
-    public static String encodeGeohash(double latitude, double longitude) {
-        return GeoFireUtils.getGeoHashForLocation(new GeoLocation(latitude, longitude));
     }
 }

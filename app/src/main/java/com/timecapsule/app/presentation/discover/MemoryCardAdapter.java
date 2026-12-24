@@ -88,11 +88,9 @@ public class MemoryCardAdapter extends RecyclerView.Adapter<MemoryCardAdapter.Me
 
             if (memory.getCoverImagePath() != null && !memory.getCoverImagePath().isEmpty() && memory.isUnlocked()) {
                 binding.ivMemoryCover.setVisibility(View.VISIBLE);
-                ServiceLocator.getInstance().getMemoryRepository()
-                        .getStorageReference(memory.getCoverImagePath())
-                        .getDownloadUrl()
-                        .addOnSuccessListener(uri -> Glide.with(binding.ivMemoryCover).load(uri).into(binding.ivMemoryCover))
-                        .addOnFailureListener(e -> binding.ivMemoryCover.setVisibility(View.GONE));
+                String url = ServiceLocator.getInstance().getMemoryRepository()
+                        .getPublicPhotoUrl(memory.getCoverImagePath());
+                Glide.with(binding.ivMemoryCover).load(url).into(binding.ivMemoryCover);
             } else {
                 binding.ivMemoryCover.setVisibility(View.GONE);
             }

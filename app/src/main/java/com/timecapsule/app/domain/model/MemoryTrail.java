@@ -1,17 +1,25 @@
 package com.timecapsule.app.domain.model;
 
-import com.google.firebase.Timestamp;
+import com.google.gson.annotations.SerializedName;
 import java.util.ArrayList;
 import java.util.List;
 
 public class MemoryTrail {
+    @SerializedName("trail_id")
     private String trailId;
+    @SerializedName("title")
     private String title;
+    @SerializedName("description")
     private String description;
+    @SerializedName("creator_id")
     private String creatorId;
+    @SerializedName("cover_image_path")
     private String coverImagePath;
+    @SerializedName("memory_ids")
     private List<String> memoryIds;
-    private Timestamp createdAt;
+    @SerializedName("created_at")
+    private String createdAt;
+    @SerializedName("is_active")
     private boolean isActive;
 
     public MemoryTrail() {
@@ -36,8 +44,8 @@ public class MemoryTrail {
     public List<String> getMemoryIds() { return memoryIds; }
     public void setMemoryIds(List<String> memoryIds) { this.memoryIds = memoryIds; }
 
-    public Timestamp getCreatedAt() { return createdAt; }
-    public void setCreatedAt(Timestamp createdAt) { this.createdAt = createdAt; }
+    public String getCreatedAt() { return createdAt; }
+    public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }
 
     public boolean getIsActive() { return isActive; }
     public void setIsActive(boolean active) { isActive = active; }

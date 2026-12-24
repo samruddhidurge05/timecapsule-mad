@@ -23,7 +23,7 @@ public class AuthActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         authRepository = ServiceLocator.getInstance().getAuthRepository();
 
-        if (authRepository.getCurrentUser() != null) {
+        if (authRepository.isLoggedIn()) {
             navigateToMain();
             return;
         }

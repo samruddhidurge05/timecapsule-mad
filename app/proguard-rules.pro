@@ -2,7 +2,7 @@
 -keepattributes Signature
 -keepattributes *Annotation*
 
-# Firestore model classes
+# Domain model classes serialized by Gson
 -keepclassmembers class com.timecapsule.app.domain.model.** { *; }
 -keep class com.timecapsule.app.domain.model.** { *; }
 

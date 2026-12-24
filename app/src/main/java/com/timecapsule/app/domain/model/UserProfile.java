@@ -1,14 +1,21 @@
 package com.timecapsule.app.domain.model;
 
-import com.google.firebase.Timestamp;
+import com.google.gson.annotations.SerializedName;
 
 public class UserProfile {
+    @SerializedName("user_id")
     private String userId;
+    @SerializedName("display_name")
     private String displayName;
+    @SerializedName("email")
     private String email;
+    @SerializedName("profile_image_path")
     private String profileImagePath;
+    @SerializedName("anonymous_display")
     private boolean anonymousDisplay;
-    private Timestamp createdAt;
+    @SerializedName("created_at")
+    private String createdAt;
+    @SerializedName("account_status")
     private String accountStatus;
 
     public UserProfile() {
@@ -20,7 +27,6 @@ public class UserProfile {
         this.email = email;
         this.profileImagePath = "";
         this.anonymousDisplay = anonymousDisplay;
-        this.createdAt = Timestamp.now();
         this.accountStatus = "ACTIVE";
     }
 
@@ -39,8 +45,8 @@ public class UserProfile {
     public boolean isAnonymousDisplay() { return anonymousDisplay; }
     public void setAnonymousDisplay(boolean anonymousDisplay) { this.anonymousDisplay = anonymousDisplay; }
 
-    public Timestamp getCreatedAt() { return createdAt; }
-    public void setCreatedAt(Timestamp createdAt) { this.createdAt = createdAt; }
+    public String getCreatedAt() { return createdAt; }
+    public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }
 
     public String getAccountStatus() { return accountStatus; }
     public void setAccountStatus(String accountStatus) { this.accountStatus = accountStatus; }

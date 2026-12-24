@@ -36,7 +36,7 @@ public class SplashActivity extends AppCompatActivity {
         Intent next;
         if (!locator.getPrefsManager().isOnboardingDone()) {
             next = new Intent(this, OnboardingActivity.class);
-        } else if (locator.getAuthRepository().getCurrentUser() == null) {
+        } else if (!locator.getAuthRepository().isLoggedIn()) {
             next = new Intent(this, AuthActivity.class);
         } else {
             next = new Intent(this, MainActivity.class);

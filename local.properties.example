@@ -1,3 +1,5 @@
 # Copy this file to local.properties (which is gitignored) and fill in your values.
 # sdk.dir=C\:\\Users\\<you>\\AppData\\Local\\Android\\Sdk
 MAPS_API_KEY=YOUR_GOOGLE_MAPS_ANDROID_API_KEY
+SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
