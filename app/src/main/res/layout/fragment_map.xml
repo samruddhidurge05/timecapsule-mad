@@ -5,9 +5,8 @@
     android:layout_height="match_parent"
     android:background="@color/tc_antique_ivory">
 
-    <androidx.fragment.app.FragmentContainerView
-        android:id="@+id/googleMapContainer"
-        android:name="com.google.android.gms.maps.SupportMapFragment"
+    <org.osmdroid.views.MapView
+        android:id="@+id/osmMapView"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
