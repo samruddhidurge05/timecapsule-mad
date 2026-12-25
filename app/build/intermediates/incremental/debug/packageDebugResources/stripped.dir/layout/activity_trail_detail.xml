@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/tc_antique_ivory"
+    android:orientation="vertical"
+    android:padding="@dimen/tc_spacing_md">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnBackTrail"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Back"
+        android:textColor="@color/tc_deep_forest_green" />
+
+    <TextView
+        android:id="@+id/tvTrailDetailTitle"
+        style="@style/TextAppearance.TimeCapsule.Display"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/tvTrailDetailDesc"
+        style="@style/TextAppearance.TimeCapsule.Story"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/tc_spacing_xs"
+        android:textColor="@color/tc_warm_walnut" />
+
+    <ProgressBar
+        android:id="@+id/progressTrail"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="@dimen/tc_spacing_md"
+        android:visibility="gone" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvTrailMemories"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/tc_spacing_md"
+        android:layout_weight="1" />
+
+</LinearLayout>

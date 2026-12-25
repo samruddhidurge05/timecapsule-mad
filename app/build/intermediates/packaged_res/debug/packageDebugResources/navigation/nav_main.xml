@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_main"
+    app:startDestination="@id/discoverFragment">
+
+    <fragment
+        android:id="@+id/discoverFragment"
+        android:name="com.timecapsule.app.presentation.discover.DiscoverFragment"
+        android:label="@string/nav_discover" />
+
+    <fragment
+        android:id="@+id/mapFragment"
+        android:name="com.timecapsule.app.presentation.map.MapFragment"
+        android:label="@string/nav_map" />
+
+    <fragment
+        android:id="@+id/createMemoryFragment"
+        android:name="com.timecapsule.app.presentation.create.CreateMemoryFragment"
+        android:label="@string/nav_create" />
+
+    <fragment
+        android:id="@+id/archiveFragment"
+        android:name="com.timecapsule.app.presentation.archive.ArchiveFragment"
+        android:label="@string/nav_archive" />
+
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="com.timecapsule.app.presentation.profile.ProfileFragment"
+        android:label="@string/nav_profile" />
+</navigation>

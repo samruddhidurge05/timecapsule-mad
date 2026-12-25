@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/swipeDiscover"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/tc_antique_ivory">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/tc_spacing_md">
+
+            <!-- Header -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvGreeting"
+                        style="@style/TextAppearance.TimeCapsule.Label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Welcome back, Explorer" />
+
+                    <TextView
+                        android:id="@+id/tvLocationStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:drawablePadding="4dp"
+                        android:text="Checking location…"
+                        android:textColor="@color/tc_deep_forest_green"
+                        android:textSize="13sp"
+                        app:drawableStartCompat="@drawable/ic_location_pin" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnScanQrTop"
+                    style="@style/Widget.TimeCapsule.Button.Secondary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Scan QR"
+                    app:icon="@drawable/ic_qr_code" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/TextAppearance.TimeCapsule.Display"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/tc_spacing_md"
+                android:text="@string/discover_heading" />
+
+            <!-- Search bar -->
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/tc_spacing_sm"
+                android:hint="@string/discover_search_hint">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etSearchMemories"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionSearch"
+                    android:inputType="text" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Category Chips -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/tc_spacing_sm"
+                android:scrollbars="none">
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupCategories"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:singleSelection="true" />
+            </HorizontalScrollView>
+
+            <!-- Location Permission Banner -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardLocationPermission"
+                style="@style/Widget.TimeCapsule.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/tc_spacing_md"
+                android:visibility="gone"
+                app:cardBackgroundColor="@color/tc_aged_paper">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/tc_spacing_md">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/location_permission_needed"
+                        android:textColor="@color/tc_espresso_brown"
+                        android:textSize="14sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnGrantLocation"
+                        style="@style/Widget.TimeCapsule.Button.Gold"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/tc_spacing_sm"
+                        android:text="@string/btn_grant_location" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Memory Trails -->
+            <TextView
+                style="@style/TextAppearance.TimeCapsule.Headline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/tc_spacing_lg"
+                android:text="@string/discover_trails_heading" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvTrails"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/tc_spacing_sm"
+                android:nestedScrollingEnabled="false" />
+
+            <!-- Nearby Capsules -->
+            <TextView
+                style="@style/TextAppearance.TimeCapsule.Headline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/tc_spacing_lg"
+                android:text="@string/discover_nearby_heading" />
+
+            <ProgressBar
+                android:id="@+id/progressDiscover"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="@dimen/tc_spacing_lg"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvDiscoverEmpty"
+                style="@style/TextAppearance.TimeCapsule.Story"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/tc_spacing_md"
+                android:gravity="center"
+                android:padding="@dimen/tc_spacing_lg"
+                android:text="@string/discover_empty"
+                android:textColor="@color/tc_warm_walnut"
+                android:visibility="gone" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvNearbyMemories"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/tc_spacing_sm"
+                android:nestedScrollingEnabled="false" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/tc_spacing_lg"
+                android:layout_marginBottom="@dimen/tc_spacing_md"
+                android:gravity="center"
+                android:text="@string/demo_disclaimer"
+                android:textColor="@color/tc_warm_walnut"
+                android:textSize="11sp" />
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

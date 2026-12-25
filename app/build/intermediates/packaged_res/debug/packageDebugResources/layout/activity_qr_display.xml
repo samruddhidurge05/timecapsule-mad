@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/tc_antique_ivory"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="@dimen/tc_spacing_lg">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnCloseQrDisplay"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="start"
+        android:text="Back"
+        android:textColor="@color/tc_deep_forest_green" />
+
+    <TextView
+        style="@style/TextAppearance.TimeCapsule.Display"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/tc_spacing_md"
+        android:text="Capsule QR Seal" />
+
+    <TextView
+        android:id="@+id/tvQrMemoryTitle"
+        style="@style/TextAppearance.TimeCapsule.Story"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/tc_spacing_xs"
+        android:gravity="center"
+        android:textColor="@color/tc_warm_walnut" />
+
+    <ProgressBar
+        android:id="@+id/progressQrGen"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/tc_spacing_xl" />
+
+    <ImageView
+        android:id="@+id/ivQrBitmap"
+        android:layout_width="260dp"
+        android:layout_height="260dp"
+        android:layout_marginTop="@dimen/tc_spacing_lg"
+        android:background="@drawable/bg_card_aged_paper"
+        android:contentDescription="QR Seal"
+        android:padding="@dimen/tc_spacing_md"
+        android:visibility="gone" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/tc_spacing_lg"
+        android:gravity="center"
+        android:text="This QR code contains only a secure opaque token. No private story content or user data is embedded."
+        android:textColor="@color/tc_warm_walnut"
+        android:textSize="13sp" />
+
+</LinearLayout>

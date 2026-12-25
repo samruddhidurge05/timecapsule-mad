@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <array name="com_google_android_gms_fonts_certs">
+        <item>@array/com_google_android_gms_fonts_certs_dev</item>
+        <item>@array/com_google_android_gms_fonts_certs_prod</item>
+    </array>
+    <string-array name="com_google_android_gms_fonts_certs_dev">
+        <item>
+            MIIEqDCCA5CgAwIBAgIJANWFuGx90071MA0GCSqGSIb3DQEBBAUAMIGUMQswCQYDVQQGEwJVUzETMBEGA1UECBMKQ2FsaWZvcm5pYTEWMBQGA1UEBxMNTW91bnRhaW4gVmlldzEQMA4GA1UEChMHQW5kcm9pZDEQMA4GA1UECxMHQW5kcm9pZDEQMA4GA1UEAxMHQW5kcm9pZDEiMCAGCSqGSIb3DQEJARYTYW5kcm9pZEBhbmRyb2lkLmNvbTAeFw0wODA0MTUyMzM2NTZaFw0zNTA5MDEyMzM2NTZaMIGUMQswCQYDVQQGEwJVUzETMBEGA1UECBMKQ2FsaWZvcm5pYTEWMBQGA1UEBxMNTW91bnRhaW4gVmlldzEQMA4GA1UEChMHQW5kcm9pZDEQMA4GA1UECxMHQW5kcm9pZDEQMA4GA1UEAxMHQW5kcm9pZDEiMCAGCSqGSIb3DQEJARYTYW5kcm9pZEBhbmRyb2lkLmNvbTCCASAwDQYJKoZIhvcNAQEBBQADggENADCCAQKC
+        </item>
+    </string-array>
+    <string-array name="com_google_android_gms_fonts_certs_prod">
+        <item>
+            MIIEqDCCA5CgAwIBAgIJANWFuGx90071MA0GCSqGSIb3DQEBBAUAMIGUMQswCQYDVQQGEwJVUzETMBEGA1UECBMKQ2FsaWZvcm5pYTEWMBQGA1UEBxMNTW91bnRhaW4gVmlldzEQMA4GA1UEChMHQW5kcm9pZDEQMA4GA1UECxMHQW5kcm9pZDEQMA4GA1UEAxMHQW5kcm9pZDEiMCAGCSqGSIb3DQEJARYTYW5kcm9pZEBhbmRyb2lkLmNvbTAeFw0wODA0MTUyMzM2NTZaFw0zNTA5MDEyMzM2NTZaMIGUMQswCQYDVQQGEwJVUzETMBEGA1UECBMKQ2FsaWZvcm5pYTEWMBQGA1UEBxMNTW91bnRhaW4gVmlldzEQMA4GA1UEChMHQW5kcm9pZDEQMA4GA1UECxMHQW5kcm9pZDEQMA4GA1UEAxMHQW5kcm9pZDEiMCAGCSqGSIb3DQEJARYTYW5kcm9pZEBhbmRyb2lkLmNvbTCCASAwDQYJKoZIhvcNAQEBBQADggENADCCAQKC
+        </item>
+    </string-array>
+    <color name="tc_aged_paper">#D8C9AE</color>
+    <color name="tc_antique_ivory">#F3EBDD</color>
+    <color name="tc_background">@color/tc_antique_ivory</color>
+    <color name="tc_black">#000000</color>
+    <color name="tc_card_bg">@color/tc_aged_paper</color>
+    <color name="tc_deep_forest_green">#172820</color>
+    <color name="tc_divider">#C9BA9E</color>
+    <color name="tc_espresso_brown">#352D27</color>
+    <color name="tc_forest_surface">#1F352B</color>
+    <color name="tc_gold_dark">#8E6D3B</color>
+    <color name="tc_gold_light">#C9A875</color>
+    <color name="tc_ivory_elevated">#FAF5EC</color>
+    <color name="tc_muted_antique_gold">#B18A50</color>
+    <color name="tc_muted_terracotta">#A76C52</color>
+    <color name="tc_scrim">#99172820</color>
+    <color name="tc_soft_sage">#A6AE98</color>
+    <color name="tc_status_locked">@color/tc_muted_terracotta</color>
+    <color name="tc_status_offline">@color/tc_warm_walnut</color>
+    <color name="tc_status_unlocked">@color/tc_deep_forest_green</color>
+    <color name="tc_surface">@color/tc_ivory_elevated</color>
+    <color name="tc_text_on_dark">@color/tc_antique_ivory</color>
+    <color name="tc_text_primary">@color/tc_espresso_brown</color>
+    <color name="tc_text_secondary">@color/tc_warm_walnut</color>
+    <color name="tc_transparent">#00000000</color>
+    <color name="tc_warm_walnut">#795B49</color>
+    <color name="tc_white">#FFFFFF</color>
+    <dimen name="tc_border_width">1dp</dimen>
+    <dimen name="tc_card_elevation">2dp</dimen>
+    <dimen name="tc_radius_lg">20dp</dimen>
+    <dimen name="tc_radius_md">14dp</dimen>
+    <dimen name="tc_radius_pill">999dp</dimen>
+    <dimen name="tc_radius_sm">8dp</dimen>
+    <dimen name="tc_spacing_lg">24dp</dimen>
+    <dimen name="tc_spacing_md">16dp</dimen>
+    <dimen name="tc_spacing_sm">8dp</dimen>
+    <dimen name="tc_spacing_xl">32dp</dimen>
+    <dimen name="tc_spacing_xs">4dp</dimen>
+    <dimen name="tc_touch_target">48dp</dimen>
+    <string name="app_concept">Every place has a story. TimeCapsule lets people leave those stories behind for others to discover.</string>
+    <string name="app_name">TimeCapsule</string>
+    <string name="app_tagline">Some places hold stories. Some stories deserve to be found.</string>
+    <string name="archive_drafts_heading">Offline Drafts</string>
+    <string name="archive_heading">My Archive</string>
+    <string name="auth_register_subtitle">Join TimeCapsule to preserve stories tied to meaningful places.</string>
+    <string name="auth_register_title">Create Your Journal</string>
+    <string name="auth_welcome_subtitle">Sign in to discover, create, and unlock location memories.</string>
+    <string name="auth_welcome_title">Enter the Archive</string>
+    <string name="btn_create_account">Create Account</string>
+    <string name="btn_forgot_password">Forgot password?</string>
+    <string name="btn_get_started">Begin Exploring</string>
+    <string name="btn_grant_location">Enable Location</string>
+    <string name="btn_logout">Sign Out</string>
+    <string name="btn_next">Next</string>
+    <string name="btn_pick_gallery">Gallery</string>
+    <string name="btn_report_capsule">Report</string>
+    <string name="btn_save_capsule">Save</string>
+    <string name="btn_save_draft">Save Draft</string>
+    <string name="btn_saved_capsule">Saved</string>
+    <string name="btn_seal_memory">Seal &amp; Publish Capsule</string>
+    <string name="btn_show_qr">View Capsule QR Seal</string>
+    <string name="btn_sign_in">Sign In</string>
+    <string name="btn_skip">Skip</string>
+    <string name="btn_switch_to_login">Already have an account? Sign in</string>
+    <string name="btn_switch_to_register">New to TimeCapsule? Create an account</string>
+    <string name="btn_take_photo">Camera</string>
+    <string name="btn_unlock_gps">Unlock via GPS Proximity</string>
+    <string name="btn_unlock_qr">Scan QR Seal</string>
+    <string name="btn_use_current_location">Use Current GPS</string>
+    <string name="create_heading">Seal a New Capsule</string>
+    <string name="demo_disclaimer">Note: Seeded Mumbai capsules are fictional demonstration stories.</string>
+    <string name="desc_anonymous_display">Hide your name on public capsules you create</string>
+    <string name="discover_empty">No public memories found nearby yet. Be the first to leave a story here.</string>
+    <string name="discover_heading">Stories Around You</string>
+    <string name="discover_nearby_heading">Nearby Capsules</string>
+    <string name="discover_search_hint">Search memories or places…</string>
+    <string name="discover_trails_heading">Curated Memory Trails</string>
+    <string name="hint_display_name">Display Name</string>
+    <string name="hint_email">Email Address</string>
+    <string name="hint_memory_message">Write your story, reflection, or letter…</string>
+    <string name="hint_memory_title">Memory Title</string>
+    <string name="hint_password">Password</string>
+    <string name="hint_place_name">Place Name (e.g. Gorai Beach)</string>
+    <string name="label_anonymous_display">Anonymous Public Display</string>
+    <string name="label_category">Category</string>
+    <string name="label_location">Location Coordinates</string>
+    <string name="label_photograph">Photograph (Optional)</string>
+    <string name="label_unlock_method">Unlock Method</string>
+    <string name="label_unlock_radius">GPS Unlock Radius (meters)</string>
+    <string name="label_visibility">Visibility</string>
+    <string name="location_permission_needed">Location access is needed to measure distance and discover nearby capsules.</string>
+    <string name="locked_banner_subtitle">Reach the location or scan its QR seal to reveal the story and photograph inside.</string>
+    <string name="locked_banner_title">This Capsule Is Sealed</string>
+    <string name="msg_reset_sent">Password reset email sent. Please check your inbox.</string>
+    <string name="nav_archive">Archive</string>
+    <string name="nav_create">Create</string>
+    <string name="nav_discover">Discover</string>
+    <string name="nav_map">Map</string>
+    <string name="nav_profile">Profile</string>
+    <string name="onboarding_1_desc">Preserve personal letters, photographs, and reflections anchored to real-world landmarks.</string>
+    <string name="onboarding_1_title">Leave Stories in Places</string>
+    <string name="onboarding_2_desc">Explore nearby public capsules and heritage trails as you walk through familiar streets.</string>
+    <string name="onboarding_2_title">Discover What Surrounds You</string>
+    <string name="onboarding_3_desc">Open a capsule only when you arrive at its location via GPS or scan its physical QR seal.</string>
+    <string name="onboarding_3_title">Unlock by Presence or Seal</string>
+    <string name="profile_heading">Archivist Profile</string>
+    <string name="scanner_camera_permission">Camera permission is required to scan QR seals.</string>
+    <string name="scanner_instruction">Align the TimeCapsule QR code inside the frame</string>
+    <string name="scanner_title">Scan Capsule Seal</string>
+    <string name="tab_created">Created</string>
+    <string name="tab_saved">Saved</string>
+    <string name="tab_unlocked">Unlocked</string>
+    <style name="TextAppearance.TimeCapsule.Display" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="fontFamily">@font/cormorant_garamond</item>
+        <item name="android:fontFamily">@font/cormorant_garamond</item>
+        <item name="android:textColor">@color/tc_espresso_brown</item>
+        <item name="android:textSize">32sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.TimeCapsule.Headline" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/cormorant_garamond</item>
+        <item name="android:fontFamily">@font/cormorant_garamond</item>
+        <item name="android:textColor">@color/tc_espresso_brown</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.TimeCapsule.Label" parent="TextAppearance.Material3.LabelMedium">
+        <item name="fontFamily">@font/dm_sans</item>
+        <item name="android:fontFamily">@font/dm_sans</item>
+        <item name="android:textColor">@color/tc_warm_walnut</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+    <style name="TextAppearance.TimeCapsule.Story" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">@font/lora</item>
+        <item name="android:fontFamily">@font/lora</item>
+        <item name="android:textColor">@color/tc_espresso_brown</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:lineSpacingMultiplier">1.35</item>
+    </style>
+    <style name="Theme.TimeCapsule" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/tc_deep_forest_green</item>
+        <item name="colorOnPrimary">@color/tc_antique_ivory</item>
+        <item name="colorPrimaryContainer">@color/tc_aged_paper</item>
+        <item name="colorOnPrimaryContainer">@color/tc_espresso_brown</item>
+
+        <item name="colorSecondary">@color/tc_muted_antique_gold</item>
+        <item name="colorOnSecondary">@color/tc_deep_forest_green</item>
+        <item name="colorSecondaryContainer">@color/tc_soft_sage</item>
+        <item name="colorOnSecondaryContainer">@color/tc_espresso_brown</item>
+
+        <item name="colorTertiary">@color/tc_muted_terracotta</item>
+        <item name="colorOnTertiary">@color/tc_antique_ivory</item>
+
+        <item name="android:colorBackground">@color/tc_antique_ivory</item>
+        <item name="colorSurface">@color/tc_ivory_elevated</item>
+        <item name="colorOnSurface">@color/tc_espresso_brown</item>
+        <item name="colorSurfaceVariant">@color/tc_aged_paper</item>
+        <item name="colorOnSurfaceVariant">@color/tc_warm_walnut</item>
+        <item name="colorOutline">@color/tc_divider</item>
+
+        <item name="android:statusBarColor">@color/tc_deep_forest_green</item>
+        <item name="android:navigationBarColor">@color/tc_deep_forest_green</item>
+        <item name="android:windowBackground">@color/tc_antique_ivory</item>
+        <item name="android:fontFamily">@font/dm_sans</item>
+    </style>
+    <style name="Theme.TimeCapsule.Splash" parent="Theme.TimeCapsule">
+        <item name="android:windowBackground">@color/tc_deep_forest_green</item>
+    </style>
+    <style name="Widget.TimeCapsule.Button.Gold" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/tc_muted_antique_gold</item>
+        <item name="android:textColor">@color/tc_deep_forest_green</item>
+        <item name="android:fontFamily">@font/dm_sans</item>
+        <item name="android:textStyle">bold</item>
+        <item name="cornerRadius">@dimen/tc_radius_md</item>
+        <item name="android:minHeight">@dimen/tc_touch_target</item>
+    </style>
+    <style name="Widget.TimeCapsule.Button.Primary" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/tc_deep_forest_green</item>
+        <item name="android:textColor">@color/tc_antique_ivory</item>
+        <item name="android:fontFamily">@font/dm_sans</item>
+        <item name="cornerRadius">@dimen/tc_radius_md</item>
+        <item name="android:minHeight">@dimen/tc_touch_target</item>
+    </style>
+    <style name="Widget.TimeCapsule.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="strokeColor">@color/tc_warm_walnut</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="android:textColor">@color/tc_espresso_brown</item>
+        <item name="android:fontFamily">@font/dm_sans</item>
+        <item name="cornerRadius">@dimen/tc_radius_md</item>
+        <item name="android:minHeight">@dimen/tc_touch_target</item>
+    </style>
+    <style name="Widget.TimeCapsule.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">@color/tc_ivory_elevated</item>
+        <item name="strokeColor">@color/tc_divider</item>
+        <item name="strokeWidth">@dimen/tc_border_width</item>
+        <item name="cardCornerRadius">@dimen/tc_radius_md</item>
+        <item name="cardElevation">@dimen/tc_card_elevation</item>
+    </style>
+</resources>

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/tc_antique_ivory">
+
+    <org.osmdroid.views.MapView
+        android:id="@+id/osmMapView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvMapListFallback"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/tc_antique_ivory"
+        android:padding="@dimen/tc_spacing_md"
+        android:paddingTop="68dp"
+        android:visibility="gone" />
+
+    <!-- Top Toggle Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="@dimen/tc_spacing_md">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnToggleMapList"
+            style="@style/Widget.TimeCapsule.Button.Primary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="List View" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRecenterMap"
+            style="@style/Widget.TimeCapsule.Button.Gold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Near Me"
+            app:icon="@drawable/ic_location_pin" />
+    </LinearLayout>
+
+    <!-- Selected Marker Preview Card -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardMapPreview"
+        style="@style/Widget.TimeCapsule.Card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_margin="@dimen/tc_spacing_md"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/tc_spacing_md">
+
+            <TextView
+                android:id="@+id/tvMapPreviewTitle"
+                style="@style/TextAppearance.TimeCapsule.Headline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/tvMapPreviewMeta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/tc_warm_walnut"
+                android:textSize="13sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnOpenFromMap"
+                style="@style/Widget.TimeCapsule.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/tc_spacing_sm"
+                android:text="Inspect Capsule" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+</FrameLayout>
